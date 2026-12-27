@@ -4,6 +4,9 @@ import cv2,numpy as np,subprocess,sys
 cv2.setNumThreads(2)
 SW,SH,W,H=720,1280,1080,1920
 def read(src,s,L):
+    global SW,SH
+    q=subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0:s=x',src],stdout=subprocess.PIPE,check=True,text=True).stdout.split()[0].split('x')
+    SW,SH=sorted(map(int,q[:2]))               # phone clips are always portrait
     c=['ffmpeg','-v','error','-ss',f'{s:.4f}','-t',f'{L:.4f}','-i',src,'-an','-vf','fps=30','-f','rawvideo','-pix_fmt','bgr24','-']
     return np.frombuffer(subprocess.run(c,stdout=subprocess.PIPE,check=True).stdout,np.uint8).reshape(-1,SH,SW,3)
 def gauss(x,sg):
@@ -52,7 +55,9 @@ def correction(P,sg,z):
     return d*np.maximum(s,0)[:,None],s
 def wall(F):
     v=F[::10,::6,::6].reshape(-1,3).astype(float);mx,mn=v.max(1),v.min(1)
-    k=(mx>120)&(mx<245)&((mx-mn)<.22*mx);w=v[k];w=w[w.max(1)>np.percentile(w.max(1),40)]
+    k=(mx>120)&(mx<245)&((mx-mn)<.22*mx)
+    if k.mean()<.12:k=(mx>120)&(mx<245)&((mx-mn)<.4*mx)   # warm-lit shot
+    w=v[k];w=w[w.max(1)>np.percentile(w.max(1),40)]
     return np.median(w,0)
 def shake(P):
     """frame-to-frame jitter in px: path minus its own slow trend"""

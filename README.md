@@ -26,3 +26,11 @@ python3 build.py            # بالعنوان والكارت الختامي
 python3 build.py --no-text  # من غير كتابة
 ffmpeg -y -i output/treasures_reel.mp4 -c:v copy -an -movflags +faststart output/treasures_reel_no_music.mp4
 ```
+
+## ريل ليلة الافتتاح
+`music_opening.py` للموسيقى و`build_opening.py` للمونتاج (الفيديوهات الأصلية بتنتهي بـ `6167.mp4` لحد `6213.mp4`). الفيديو الناتج مش محفوظ في الريبو لأن فيه زوار المعرض.
+
+```sh
+python3 music_opening.py
+python3 build_opening.py
+```
