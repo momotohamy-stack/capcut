@@ -1,0 +1,9 @@
+.env*
+__pycache__/
+work/
+fonts/
+clips/*
+!clips/.gitkeep
+/title.png
+/end.png
+/music.wav
